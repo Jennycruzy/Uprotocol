@@ -8,6 +8,35 @@ Any developer can add a credit layer to their agent by installing one npm packag
 
 ---
 
+## New Agentic Skills Introduced on X Layer
+
+This protocol ships **7 net-new MCP tools** — the first undercollateralized credit primitives on X Layer — giving any AI agent the ability to request, receive, and repay credit without human intervention.
+
+### Judge MCP Server — `universal-credit-judge`
+
+| Tool | What It Does |
+|------|-------------|
+| `underwrite_credit` | Fetches the agent's full X Layer on-chain history, runs Claude AI risk analysis, and returns an ECDSA-signed credit approval (score + limit + nonce) |
+| `verify_signature` | Verifies any Judge-issued approval offline — no RPC call required |
+| `get_borrower_info` | Pulls complete transaction history for any address on X Layer mainnet |
+
+### Skills MCP Server — `universal-credit-skills`
+
+| Skill | What It Does |
+|-------|-------------|
+| `skill_get_underwriting` | Pre-flight debt check → calls Judge → returns signed approval ready for on-chain claim |
+| `skill_execute_claim` | Gas-estimates, submits `claimCredit()` on-chain, and polls for confirmation with exponential backoff |
+| `skill_settle_x402_invoice` | Full HTTP 402 auto-settlement in one call: balance check → underwrite if needed → claim → pay |
+| `skill_check_credit_status` | Returns outstanding debt, available credit, credit ceiling, and next nonce for any agent |
+
+All 7 tools are installable by any MCP-compatible agent (Claude, GPT-4o, Cursor, custom) with a single config block. See [Installing Skills in Your Agent](#installing-skills-in-your-agent).
+
+**Deployed on X Layer Mainnet (chain ID 196):**
+- `UniversalCreditVault`: [`0x157EdfdF007a046C2BCd48C059A554c7f0Ddff06`](https://www.oklink.com/xlayer/address/0x157EdfdF007a046C2BCd48C059A554c7f0Ddff06)
+- `RevenueRouter`: [`0xC9bF75F4c0950bC5c53538A12Dc172C13a274dBe`](https://www.oklink.com/xlayer/address/0xC9bF75F4c0950bC5c53538A12Dc172C13a274dBe)
+
+---
+
 ## Table of Contents
 
 - [How It Works](#how-it-works)
