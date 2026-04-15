@@ -1,0 +1,31 @@
+{
+  "mcpServers": {
+    "onchainos": {
+      "command": "/Users/user/.local/bin/onchainos",
+      "args": ["mcp"],
+      "env": {
+        "EVM_PRIVATE_KEY": "${AGENT_PRIVATE_KEY}"
+      }
+    },
+    "universal-credit-judge": {
+      "command": "npx",
+      "args": ["tsx", "/Users/user/universal-credit-protocol/judge/src/index.ts"],
+      "env": {
+        "JUDGE_PRIVATE_KEY": "${JUDGE_PRIVATE_KEY}",
+        "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+        "X_LAYER_RPC": "${X_LAYER_RPC}",
+        "OKLINK_API_KEY": "${OKLINK_API_KEY}"
+      }
+    },
+    "universal-credit-skills": {
+      "command": "npx",
+      "args": ["tsx", "/Users/user/universal-credit-protocol/skills-server/index.ts"],
+      "env": {
+        "AGENT_PRIVATE_KEY": "${AGENT_PRIVATE_KEY}",
+        "JUDGE_PRIVATE_KEY": "${JUDGE_PRIVATE_KEY}",
+        "X_LAYER_RPC": "${X_LAYER_RPC}",
+        "JUDGE_MCP_URL": "${JUDGE_MCP_URL}"
+      }
+    }
+  }
+}

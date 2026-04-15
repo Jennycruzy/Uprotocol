@@ -1,0 +1,38 @@
+{
+  "name": "universal-credit-protocol",
+  "version": "1.0.0",
+  "description": "Visa for autonomous AI agents on X Layer — undercollateralized credit via AI meta-underwriting",
+  "type": "module",
+  "scripts": {
+    "test:sig":      "npx tsx tests/signature_verification/sig-verify.test.ts",
+    "test:agent":    "npx tsx scripts/test-agent.ts",
+    "wallets":       "npx tsx scripts/generate-wallets.ts",
+    "deploy:mock-usdt": "npx tsx scripts/deploy-mock-usdt.ts",
+    "deploy":        "npx tsx scripts/deploy.ts",
+    "seed":          "npx tsx scripts/seed-vault.ts",
+    "judge:dev":     "npx tsx judge/src/index.ts",
+    "judge:build":   "tsc -p judge/tsconfig.json",
+    "judge:start":   "node judge/dist/index.js",
+    "skills:dev":    "npx tsx skills-server/index.ts",
+    "skills:build":  "tsc -p skills-server/tsconfig.json",
+    "skills:start":  "node skills-server/dist/index.js",
+    "compile":       "cd contracts && forge build",
+    "test:contracts":"cd contracts && forge test -vv",
+    "build":         "npm run judge:build && npm run skills:build",
+    "start":         "bash scripts/start.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.37.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "chalk": "^5.3.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.4.0"
+  }
+}

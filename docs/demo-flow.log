@@ -1,0 +1,208 @@
+═══════════════════════════════════════════════════════════════
+  UNIVERSAL CREDIT PROTOCOL — EXAMPLE DEMO FLOW
+  "Visa for Autonomous AI Agents on X Layer"
+═══════════════════════════════════════════════════════════════
+
+Scenario: A zero-balance AI agent (0xAgent...) encounters an
+HTTP 402 while calling a premium data API. It draws credit,
+pays the invoice, then repays automatically via RevenueRouter.
+
+───────────────────────────────────────────────────────────────
+STEP 0: SIGNATURE VERIFICATION (MANDATORY FIRST)
+───────────────────────────────────────────────────────────────
+
+$ npm run test:sig
+
+════════════════════════════════════════════════════════════
+  SIGNATURE PARITY VERIFICATION — Universal Credit Protocol
+════════════════════════════════════════════════════════════
+
+[SIG-TEST] Judge wallet: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+
+  ▶ Happy path: fresh borrower, score=80, nonce=0
+[SIG-TEST][HASH] message hash  : 0x3a7d9f1b2c4e5f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2
+[SIG-TEST][HASH] eth-signed    : 0x8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9
+[SIG-TEST][INFO] signature     : 0x4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d00
+[SIG-TEST][INFO] expected judge: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+[SIG-TEST][INFO] recovered     : 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+[SIG-TEST][PASS] Signer recovered correctly ✓
+[SIG-TEST][OK]   [Solidity-parity] ecrecover → 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 ✓
+
+  ▶ Nonce replay check: same params, nonce=1
+[SIG-TEST][PASS] Signer recovered correctly ✓
+[SIG-TEST][OK]   [Solidity-parity] ecrecover → 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 ✓
+
+  ▶ Starter credit: no history, forced 5 USDT, score=50
+[SIG-TEST][PASS] Signer recovered correctly ✓
+[SIG-TEST][OK]   [Solidity-parity] ecrecover → 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 ✓
+
+  ▶ Tamper: amount changed after signing — must FAIL recovery match
+[SIG-TEST][INFO] expected judge: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+[SIG-TEST][INFO] recovered     : 0x1234567890abcdef1234567890abcdef12345678  ← DIFFERENT
+[SIG-TEST][PASS] Tamper detected correctly ✓
+[SIG-TEST][OK]   [Solidity-parity] ecrecover → 0x1234567890abcdef1234567890abcdef12345678 ✗
+
+  ▶ Tamper: borrower changed after signing — must FAIL recovery match
+[SIG-TEST][PASS] Tamper detected correctly ✓
+
+  ▶ High-value credit: score=95, 500 USDT
+[SIG-TEST][PASS] Signer recovered correctly ✓
+
+════════════════════════════════════════════════════════════
+  ALL 6 TESTS PASSED — Cryptographic bridge validated ✓
+  TypeScript ↔ Solidity signature parity confirmed.
+  Safe to deploy UniversalCreditVault.
+════════════════════════════════════════════════════════════
+
+
+───────────────────────────────────────────────────────────────
+STEP 1: CONTRACTS DEPLOYED
+───────────────────────────────────────────────────────────────
+
+[DEPLOY][INFO] Deployer:     0xDeployer1234...
+[DEPLOY][INFO] Judge:        0xJudge5678...
+[DEPLOY][INFO] Asset (USDT): 0xUSDT_X_Layer...
+[DEPLOY][INFO] Chain ID:     196
+[DEPLOY][INFO] Deploying UniversalCreditVault...
+[DEPLOY][OK]   UniversalCreditVault deployed: 0xVault_ABCD...
+[DEPLOY][INFO] Deploying RevenueRouter...
+[DEPLOY][OK]   RevenueRouter deployed: 0xRouter_EFGH...
+[DEPLOY][INFO] Approving vault in RevenueRouter...
+[DEPLOY][OK]   Vault approved in RevenueRouter
+
+════════════════════════════════════════════════════════════
+  DEPLOYMENT COMPLETE
+════════════════════════════════════════════════════════════
+  UniversalCreditVault : 0xVault_ABCD1234...
+  RevenueRouter        : 0xRouter_EFGH5678...
+  Judge address        : 0xJudge5678...
+  Asset (USDT)         : 0xUSDT_X_Layer...
+  Credit ceiling       : 1000000000 (1000 USDT)
+  Min score            : 55
+  Protocol fee         : 50 bps
+════════════════════════════════════════════════════════════
+
+
+───────────────────────────────────────────────────────────────
+STEP 2: JUDGE MCP SERVER STARTS
+───────────────────────────────────────────────────────────────
+
+[AI-JUDGE] Judge MCP Server starting...
+[AI-JUDGE] Judge address: 0xJudge5678...
+[AI-JUDGE] Judge MCP Server ready on stdio
+
+
+───────────────────────────────────────────────────────────────
+STEP 3: AGENT CALLS PREMIUM API → HTTP 402
+───────────────────────────────────────────────────────────────
+
+[SKILL-EXECUTION][x402] HTTP 402 detected — initiating settlement
+[SKILL-EXECUTION][x402] url=https://data.xlayer.io/premium/prices amount=5000000 asset=0xUSDT...
+[SKILL-EXECUTION][x402] vault=0xVault_ABCD... agent=0xAgent1234...
+[SKILL-EXECUTION][x402] Agent balance: 0 | Invoice: 5000000
+
+
+───────────────────────────────────────────────────────────────
+STEP 4: skill_get_underwriting TRIGGERED
+───────────────────────────────────────────────────────────────
+
+[SKILL-EXECUTION][underwriting] Starting underwriting for 0xAgent1234...
+[SKILL-EXECUTION][underwriting] vault=0xVault_ABCD... requested=5000000
+[SKILL-EXECUTION][underwriting] Pre-flight: existingDebt=0 availableCredit=1000000000
+[SKILL-EXECUTION][underwriting] Calling Judge AI underwriter...
+
+[AI-JUDGE][SKILL-EXECUTION] underwrite_credit called
+[AI-JUDGE][SKILL-EXECUTION] borrower=0xAgent1234... vault=0xVault_ABCD... amount=5000000
+[AI-JUDGE][ON-CHAIN] Fetching history for 0xAgent1234... from https://rpc.xlayer.tech
+[AI-JUDGE][ON-CHAIN] tx count=0 balance=0.0 OKB
+[AI-JUDGE]           No on-chain history detected → issuing Starter Credit Line (5 USDT)
+
+[AI-JUDGE][SIGNER]   Signing approval for 0xAgent1234...
+[AI-JUDGE][SIGNER]   vault=0xVault_ABCD... amount=5000000 score=50 nonce=0
+[AI-JUDGE][SIGNER]   Signature issued ✓  expires at 2026-04-13T12:30:00.000Z
+[AI-JUDGE][SIGNER]   sig[0..20]: 0x4a5b6c7d8e9f0a1b2c...
+
+[AI-JUDGE][SKILL-EXECUTION] APPROVED — amount=5000000 score=50 sig=0x4a5b6c7d8e9f0a1b2c...
+
+[SKILL-EXECUTION][underwriting] APPROVED: amount=5000000 score=50
+[SKILL-EXECUTION][underwriting] signature: 0x4a5b6c7d8e9f0a1b2c...
+[SKILL-EXECUTION][underwriting] expires: 2026-04-13T12:30:00.000Z
+
+
+───────────────────────────────────────────────────────────────
+STEP 5: skill_execute_claim TRIGGERED
+───────────────────────────────────────────────────────────────
+
+[SKILL-EXECUTION][claim] Executing claimCredit on vault 0xVault_ABCD...
+[SKILL-EXECUTION][claim] amount=5000000 score=50
+[SKILL-EXECUTION][claim] Agent address: 0xAgent1234...
+[SKILL-EXECUTION][claim] Pre-tx: nonce=0 debt=0
+[SKILL-EXECUTION][claim] Submitting claimCredit() transaction...
+
+[ON-CHAIN][SUBMITTED]   tx=0xTxHash_claim_1234...
+[ON-CHAIN][PENDING]     tx=0xTxHash_claim_1234... attempt=1
+[ON-CHAIN][PENDING]     tx=0xTxHash_claim_1234... attempt=2
+[ON-CHAIN][CONFIRMED]   tx=0xTxHash_claim_1234... block=12345678
+
+[SKILL-EXECUTION][claim] Claim confirmed! debtIncrease=4975000 totalDebt=4975000
+                                         (5000000 - 25000 protocol fee at 0.5%)
+
+
+───────────────────────────────────────────────────────────────
+STEP 6: PAYMENT EXECUTED
+───────────────────────────────────────────────────────────────
+
+[SKILL-EXECUTION][x402] Executing payment of 5000000 to service...
+[ON-CHAIN][SUBMITTED]   tx=0xTxHash_payment_5678...
+[ON-CHAIN][CONFIRMED]   tx=0xTxHash_payment_5678... block=12345680
+[SKILL-EXECUTION][x402] Payment submitted: 0xTxHash_payment_5678...
+[SKILL-EXECUTION][x402] x402 invoice settled successfully ✓
+[SKILL-EXECUTION][x402] fundingSource=credit_claimed creditClaimed=4975000
+
+
+───────────────────────────────────────────────────────────────
+STEP 7: ORIGINAL REQUEST RETRIED & COMPLETES
+───────────────────────────────────────────────────────────────
+
+[SKILL-EXECUTION][x402] Retrying original request after payment...
+→ HTTP 200 OK
+→ {"prices": {"BTC": 85000, "ETH": 3200, "OKB": 45.5}}
+
+
+───────────────────────────────────────────────────────────────
+STEP 8: REVENUE ARRIVES → AUTO-REPAYMENT
+───────────────────────────────────────────────────────────────
+
+[RevenueRouter] receiveRevenue called: agent=0xAgent1234... amount=10000000 (10 USDT)
+[RevenueRouter] Configured repayBps=3000 (30% of revenue → repayment)
+[RevenueRouter] Desired repay slice: 3000000 (3 USDT)
+[RevenueRouter] Outstanding debt: 4975000
+[RevenueRouter] Actual repay: 3000000 (capped to outstanding)
+[RevenueRouter] Calling vault.repayFor(0xAgent1234..., 3000000)
+[ON-CHAIN][CONFIRMED] Repayment tx: 0xTxHash_repay_9012...
+[RevenueRouter] RemainderForwarded: 7000000 (7 USDT) → 0xAgent1234...
+
+Agent remaining debt: 1975000 (≈ 1.975 USDT)
+
+
+───────────────────────────────────────────────────────────────
+FINAL STATE SUMMARY
+───────────────────────────────────────────────────────────────
+
+Agent:  0xAgent1234...
+  Initial balance:    0 USDT
+  Credit claimed:     4.975 USDT (net of 0.5% fee)
+  Invoice paid:       5 USDT
+  Revenue received:   10 USDT
+  Auto-repaid:        3 USDT
+  Current debt:       1.975 USDT
+  Agent wallet:       7 USDT
+
+Vault:  0xVault_ABCD...
+  Protocol fees:      0.025 USDT
+  Outstanding debt:   1.975 USDT
+  Available liquidity: (ceiling - debt)
+
+───────────────────────────────────────────────────────────────
+END OF DEMO FLOW
+═══════════════════════════════════════════════════════════════
